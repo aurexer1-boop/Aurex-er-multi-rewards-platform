@@ -2332,22 +2332,21 @@
               user.referralBonusCredited = true;
             }
 
-            let fivePercentDepositGain = 0;
+            let fivePercentDepositBonus = 0;
             if (!user.inviteDepositBonusCredited) {
-              fivePercentDepositGain = Math.max(0, Math.floor(approvedDeposit * 0.05));
-              referrer.deposit = (Number(referrer.deposit) || 0) + fivePercentDepositGain;
+              fivePercentDepositBonus = Math.max(0, Math.floor(approvedDeposit * 0.05));
+              referrer.deposit = (Number(referrer.deposit) || 0) + fivePercentDepositBonus;
               user.inviteDepositBonusCredited = true;
             }
 
             const referrerDeposit = Number(referrer.deposit) || 0;
-            const eqErCoins = (fivePercentDepositGain / ER_COIN_RATE_INR).toFixed(2).replace(/\.00$/, "");
             const qualifiesForLevel = referrerDeposit > 0 && approvedDeposit >= referrerDeposit * 0.5;
             if (qualifiesForLevel && !user.referralLevelCounted) {
               referrer.levelUsersCount = (Number(referrer.levelUsersCount) || 0) + 1;
               user.referralLevelCounted = true;
-              referralMsg = ` • Referrer ${referrer.name} earned +₹${REFERRAL_BONUS_INR} bonus, +₹${fivePercentDepositGain.toLocaleString("en-IN")} deposit (5% of ₹${approvedDeposit.toLocaleString("en-IN")} = ${eqErCoins} ER Coin value) & +1 Level User`;
+              referralMsg = ` • Referrer ${referrer.name} earned +₹${REFERRAL_BONUS_INR} bonus, +₹${fivePercentDepositBonus.toLocaleString("en-IN")} deposit bonus (5% of ₹${approvedDeposit.toLocaleString("en-IN")}) & +1 Level User`;
             } else {
-              referralMsg = ` • Referrer ${referrer.name} earned +₹${REFERRAL_BONUS_INR} bonus & +₹${fivePercentDepositGain.toLocaleString("en-IN")} deposit (5% of ₹${approvedDeposit.toLocaleString("en-IN")} = ${eqErCoins} ER Coin value) (deposit < 50% of referrer's deposit, no level user added)`;
+              referralMsg = ` • Referrer ${referrer.name} earned +₹${REFERRAL_BONUS_INR} bonus & +₹${fivePercentDepositBonus.toLocaleString("en-IN")} deposit bonus (5% of ₹${approvedDeposit.toLocaleString("en-IN")}) (deposit < 50% of referrer's deposit, no level user added)`;
             }
           }
         }
