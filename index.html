@@ -947,7 +947,7 @@
             inviteCode: String(u.inviteCode || "").replace(/\D/g, "") || String(Math.floor(100000 + Math.random() * 900000)),
             referredBy: u.referredBy ? String(u.referredBy).replace(/\D/g, "") : null,
             referralBonusCredited: Boolean(u.referralBonusCredited),
-            inviteDepositBonusCredited: Boolean(u.inviteDepositBonusCredited || u.inviteErCoinBonusCredited),
+            inviteErCoinBonusCredited: Boolean(u.inviteErCoinBonusCredited || u.inviteDepositBonusCredited),
             referralLevelCounted: Boolean(u.referralLevelCounted),
             status,
             paidAmount,
@@ -1724,7 +1724,7 @@
           inviteCode: generateUniqueInviteCode(),
           referredBy: reg.referredBy || null,
           referralBonusCredited: false,
-          inviteDepositBonusCredited: false,
+          inviteErCoinBonusCredited: false,
           referralLevelCounted: false,
           status: "pending",
           paidAmount: reg.amount,
@@ -2323,7 +2323,7 @@
         user.lastCycleClaimAt = now;
 
         let referralMsg = "";
-        if (user.referredBy && (!user.referralBonusCredited || !user.inviteDepositBonusCredited)) {
+        if (user.referredBy && (!user.referralBonusCredited || !user.inviteErCoinBonusCredited)) {
           const referrer = state.users.find((u) => u.inviteCode === user.referredBy && u.mobile !== user.mobile);
           if (referrer) {
             if (!user.referralBonusCredited) {
@@ -2332,11 +2332,11 @@
               user.referralBonusCredited = true;
             }
 
-            let fivePercentDepositBonus = 0;
-            if (!user.inviteDepositBonusCredited) {
-              fivePercentDepositBonus = Math.max(0, Math.floor(approvedDeposit * 0.05));
-              referrer.deposit = (Number(referrer.deposit) || 0) + fivePercentDepositBonus;
-              user.inviteDepositBonusCredited = true;
+            let twoPercentErCoins = 0;
+            if (!user.inviteErCoinBonusCredited) {
+              twoPercentErCoins = Math.max(0, Math.floor(approvedDeposit * 0.02));
+              referrer.erCoins = (Number(referrer.erCoins) || 0) + twoPercentErCoins;
+              user.inviteErCoinBonusCredited = true;
             }
 
             const referrerDeposit = Number(referrer.deposit) || 0;
@@ -2344,9 +2344,9 @@
             if (qualifiesForLevel && !user.referralLevelCounted) {
               referrer.levelUsersCount = (Number(referrer.levelUsersCount) || 0) + 1;
               user.referralLevelCounted = true;
-              referralMsg = ` • Referrer ${referrer.name} earned +₹${REFERRAL_BONUS_INR} bonus, +₹${fivePercentDepositBonus.toLocaleString("en-IN")} deposit bonus (5% of ₹${approvedDeposit.toLocaleString("en-IN")}) & +1 Level User`;
+              referralMsg = ` • Referrer ${referrer.name} earned +₹${REFERRAL_BONUS_INR} bonus, +${twoPercentErCoins.toLocaleString("en-IN")} ER Coins (2% of ₹${approvedDeposit.toLocaleString("en-IN")}) & +1 Level User`;
             } else {
-              referralMsg = ` • Referrer ${referrer.name} earned +₹${REFERRAL_BONUS_INR} bonus & +₹${fivePercentDepositBonus.toLocaleString("en-IN")} deposit bonus (5% of ₹${approvedDeposit.toLocaleString("en-IN")}) (deposit < 50% of referrer's deposit, no level user added)`;
+              referralMsg = ` • Referrer ${referrer.name} earned +₹${REFERRAL_BONUS_INR} bonus & +${twoPercentErCoins.toLocaleString("en-IN")} ER Coins (2% of ₹${approvedDeposit.toLocaleString("en-IN")}) (deposit < 50% of referrer's deposit, no level user added)`;
             }
           }
         }
