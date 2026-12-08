@@ -2019,16 +2019,33 @@
         if (!userWithdrawals.length) {
           listEl.innerHTML = `<div class="rounded-2xl bg-slate-950/70 border border-slate-800/80 p-4 text-xs text-slate-400 text-center">No withdrawal requests yet. Minimum withdrawal is above ₹200.</div>`;
         } else {
-          listEl.innerHTML = userWithdrawals.map((w) => `
+          listEl.innerHTML = userWithdrawals.map((w) => {
+            const rawStatus = String(w.status || "Processing");
+            const normalizedLower = rawStatus.toLowerCase();
+            let displayStatus = rawStatus;
+            let badgeClass = "px-3 py-1 rounded-full text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/35";
+
+            if (normalizedLower === "successfully" || normalizedLower === "accepted" || normalizedLower === "approved") {
+              displayStatus = "Successfully";
+              badgeClass = "px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35";
+            } else if (normalizedLower === "rejected") {
+              displayStatus = "Rejected";
+              badgeClass = "px-3 py-1 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-400/35";
+            } else {
+              displayStatus = "Processing";
+            }
+
+            return `
             <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div class="font-display text-base font-bold text-white tabular-nums">₹${Number(w.amount).toLocaleString("en-IN")}</div>
                 <div class="text-[11px] text-slate-400 mt-0.5">${w.bankAccountName ? escapeHtml(w.bankAccountName) + " • " : ""}${escapeHtml(w.bankHolder)} • A/C ${escapeHtml(w.bankAccount)} (${escapeHtml(w.bankIfsc)})</div>
                 <div class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(w.timestamp)}</div>
               </div>
-              <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">${escapeHtml(w.status)}</span>
+              <span class="${badgeClass}">${escapeHtml(displayStatus)}</span>
             </div>
-          `).join("");
+          `;
+          }).join("");
         }
       }
 
@@ -2121,7 +2138,7 @@
           bankHolder: user.bankDetails.holderName,
           bankAccount: user.bankDetails.accountNumber,
           bankIfsc: user.bankDetails.ifsc,
-          status: "Submitted",
+          status: "Processing",
           timestamp: timestampStr,
           createdAt: Date.now()
         };
@@ -2436,11 +2453,36 @@
           return;
         }
 
-        container.innerHTML = state.withdrawals.map((w) => `
+        container.innerHTML = state.withdrawals.map((w) => {
+          const rawStatus = String(w.status || "Processing");
+          const lower = rawStatus.toLowerCase();
+          const isPendingAction = lower === "processing" || lower === "submitted";
+
+          let displayStatus = rawStatus;
+          let statusBadgeClass = "px-3 py-1 rounded-full text-xs font-bold bg-amber-400/15 text-amber-300 border border-amber-400/35";
+
+          if (lower === "successfully" || lower === "accepted" || lower === "approved") {
+            displayStatus = "Successfully";
+            statusBadgeClass = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35";
+          } else if (lower === "rejected") {
+            displayStatus = "Rejected";
+            statusBadgeClass = "px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-400/35";
+          } else {
+            displayStatus = "Processing";
+          }
+
+          const actionButtons = isPendingAction ? `
+            <div class="flex items-center gap-2">
+              <button type="button" data-wdr-accept="${escapeHtml(w.id)}" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition cursor-pointer">Accept</button>
+              <button type="button" data-wdr-reject="${escapeHtml(w.id)}" class="px-3.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 font-bold text-xs transition cursor-pointer">Reject</button>
+            </div>
+          ` : "";
+
+          return `
           <div class="rounded-2xl bg-slate-950/90 border border-emerald-400/25 p-4 flex flex-wrap items-center justify-between gap-4">
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">Withdrawal</span>
+                <span class="${statusBadgeClass}">${escapeHtml(displayStatus)}</span>
                 <span class="font-display text-lg font-bold text-white tabular-nums">₹${Number(w.amount).toLocaleString("en-IN")}</span>
                 <span class="text-xs font-bold text-amber-300">${escapeHtml(w.name || "Member")}</span>
                 <span class="text-xs text-slate-400 tabular-nums">(+91 ${escapeHtml(w.mobile)} • ${escapeHtml(w.userId || "")})</span>
@@ -2448,9 +2490,52 @@
               <div class="text-xs text-slate-300">Bank: <span class="font-semibold text-white">${w.bankAccountName ? escapeHtml(w.bankAccountName) + " • " : ""}${escapeHtml(w.bankHolder)}</span> • A/C <span class="font-mono text-amber-200">${escapeHtml(w.bankAccount)}</span> (<span class="font-mono text-emerald-300">${escapeHtml(w.bankIfsc)}</span>)</div>
               <div class="text-[11px] text-slate-500">Time: ${escapeHtml(w.timestamp)} • Ref: ${escapeHtml(w.id)}</div>
             </div>
-            <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30">${escapeHtml(w.status)}</span>
+            <div class="flex flex-wrap items-center gap-2.5">
+              ${actionButtons}
+            </div>
           </div>
-        `).join("");
+        `;
+        }).join("");
+
+        container.querySelectorAll("[data-wdr-accept]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const wdrId = btn.getAttribute("data-wdr-accept");
+            const rec = state.withdrawals.find((item) => item.id === wdrId);
+            if (!rec) return;
+            rec.status = "Successfully";
+            saveState(true);
+            renderAdminWithdrawalsView();
+            if (getActiveUser() && getActiveUser().mobile === rec.mobile && currentView === "view-wallet") {
+              renderWalletView();
+            }
+            showToast(`Withdrawal ${rec.id} marked Successfully & synced to Supabase!`, "success");
+          });
+        });
+
+        container.querySelectorAll("[data-wdr-reject]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const wdrId = btn.getAttribute("data-wdr-reject");
+            const rec = state.withdrawals.find((item) => item.id === wdrId);
+            if (!rec) return;
+            const prevLower = String(rec.status || "").toLowerCase();
+            if (prevLower === "rejected") return;
+
+            rec.status = "Rejected";
+            const refundAmt = Number(rec.amount) || 0;
+            const targetUser = state.users.find((u) => u.mobile === rec.mobile);
+            if (targetUser && refundAmt > 0) {
+              targetUser.exchangedBalance = Number(((Number(targetUser.exchangedBalance) || 0) + refundAmt).toFixed(2));
+            }
+
+            saveState(true);
+            renderAdminWithdrawalsView();
+            if (getActiveUser() && getActiveUser().mobile === rec.mobile) {
+              if (currentView === "view-wallet") renderWalletView();
+              if (currentView === "view-account") renderAccountView();
+            }
+            showToast(`Rejected withdrawal ${rec.id}, refunded ₹${refundAmt.toLocaleString("en-IN")} to wallet & synced to Supabase.`, "info");
+          });
+        });
       }
 
       function escapeHtml(str) {
