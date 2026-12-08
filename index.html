@@ -2332,10 +2332,10 @@
               user.referralBonusCredited = true;
             }
 
-            let twoPercentErCoins = 0;
+            let fivePercentErCoins = 0;
             if (!user.inviteErCoinBonusCredited) {
-              twoPercentErCoins = Math.max(0, Math.floor(approvedDeposit * 0.02));
-              referrer.erCoins = (Number(referrer.erCoins) || 0) + twoPercentErCoins;
+              fivePercentErCoins = Math.max(0, Math.floor(approvedDeposit * 0.005));
+              referrer.erCoins = (Number(referrer.erCoins) || 0) + fivePercentErCoins;
               user.inviteErCoinBonusCredited = true;
             }
 
@@ -2344,9 +2344,9 @@
             if (qualifiesForLevel && !user.referralLevelCounted) {
               referrer.levelUsersCount = (Number(referrer.levelUsersCount) || 0) + 1;
               user.referralLevelCounted = true;
-              referralMsg = ` • Referrer ${referrer.name} earned +₹${REFERRAL_BONUS_INR} bonus, +${twoPercentErCoins.toLocaleString("en-IN")} ER Coins (2% of ₹${approvedDeposit.toLocaleString("en-IN")}) & +1 Level User`;
+              referralMsg = ` • Referrer ${referrer.name} earned +₹${REFERRAL_BONUS_INR} bonus, +${fivePercentErCoins.toLocaleString("en-IN")} ER Coins (0.5% of ₹${approvedDeposit.toLocaleString("en-IN")}) & +1 Level User`;
             } else {
-              referralMsg = ` • Referrer ${referrer.name} earned +₹${REFERRAL_BONUS_INR} bonus & +${twoPercentErCoins.toLocaleString("en-IN")} ER Coins (2% of ₹${approvedDeposit.toLocaleString("en-IN")}) (deposit < 50% of referrer's deposit, no level user added)`;
+              referralMsg = ` • Referrer ${referrer.name} earned +₹${REFERRAL_BONUS_INR} bonus & +${fivePercentErCoins.toLocaleString("en-IN")} ER Coins (0.5% of ₹${approvedDeposit.toLocaleString("en-IN")}) (deposit < 50% of referrer's deposit, no level user added)`;
             }
           }
         }
