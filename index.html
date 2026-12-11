@@ -128,15 +128,6 @@
       -webkit-text-fill-color: transparent;
     }
   </style>
-
-  <meta name="theme-color" content="#07080B" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="AUREX ER" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-
 </head>
 <body class="min-h-screen obsidian-mesh selection:bg-amber-400 selection:text-slate-950 flex flex-col">
   <!-- TOAST NOTIFICATION BANNER -->
@@ -2603,23 +2594,5 @@
       init();
     })();
   </script>
-
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js").catch(function (error) {
-          console.warn("AUREX ER app setup:", error);
-        });
-      });
-    }
-  </script>
-
 </body>
 </html>
-
-
-
-
-
-
-      
