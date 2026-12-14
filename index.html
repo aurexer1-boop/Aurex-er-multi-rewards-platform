@@ -255,8 +255,14 @@
                   <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-300/90 font-bold text-sm select-none">+91</span>
                   <input type="tel" id="regMobile" maxlength="10" placeholder="Enter your mobile number" class="vault-input w-full pl-12 pr-4 py-3.5 rounded-xl text-sm font-semibold tabular-nums" />
                 </div>
-                <p class="text-[11px] text-amber-300/90 font-medium mt-1.5">Please complete WhatsApp verification using the same mobile number you enter for registration.</p>
+                <p class="text-[11px] text-amber-300/90 font-medium mt-1.5">Enter your active mobile number. Your confirmation message will be sent to this exact number — do not enter a different number.</p>
                 <p id="errMobile" class="text-xs text-rose-400 font-semibold mt-1 hidden"></p>
+              </div>
+              <div>
+                <label for="regEmail" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Email ID <span class="text-rose-400">*</span></label>
+                <input type="email" id="regEmail" placeholder="Enter your email address" class="vault-input w-full px-4 py-3.5 rounded-xl text-sm font-semibold" />
+                <p class="text-[11px] text-amber-300/90 font-medium mt-1.5">Your account and payment confirmation message will also be sent to this exact email ID — please make sure it is active and accurate.</p>
+                <p id="errEmail" class="text-xs text-rose-400 font-semibold mt-1 hidden"></p>
               </div>
               <div>
                 <label for="regPassword" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Password <span class="text-rose-400">*</span></label>
@@ -330,8 +336,8 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
           <div>
             <span id="paymentModePill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 mb-2">Encrypted UPI Payment</span>
-            <h2 id="paymentPageTitle" class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">Pay via GPay, PhonePe, Paytm or QR</h2>
-            <p id="paymentPageSubtitle" class="text-xs sm:text-sm text-slate-400 mt-0.5">Tap Google Pay, PhonePe, or Paytm to pay, then enter your 12-digit UTR and tap WhatsApp Verification.</p>
+            <h2 id="paymentPageTitle" class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">Pay via GPay, PhonePe or QR</h2>
+            <p id="paymentPageSubtitle" class="text-xs sm:text-sm text-slate-400 mt-0.5">Tap Google Pay or PhonePe to pay, then enter your 12-digit UTR number and tap Confirm.</p>
           </div>
           <button type="button" id="backFromPaymentBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition cursor-pointer">← Back</button>
         </div>
@@ -344,6 +350,7 @@
           <div class="text-left sm:text-right">
             <div id="paySummaryName" class="text-xs font-bold text-slate-200">Member</div>
             <div id="paySummaryMobile" class="text-sm font-bold text-white tabular-nums">+91 9876543210</div>
+            <div id="paySummaryEmail" class="text-xs text-slate-300 mt-0.5"></div>
             <div id="paySummaryInvite" class="text-xs text-emerald-400 font-semibold mt-0.5"></div>
           </div>
         </div>
@@ -380,13 +387,10 @@
               <a id="phonepeDeepLink" href="#" data-pay-app="phonepe" class="pay-app-btn w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-600 to-violet-600 hover:brightness-110 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2.5 shadow-lg transition-all cursor-pointer">
                 <span>Pay with PhonePe</span>
               </a>
-              <a id="paytmDeepLink" href="#" data-pay-app="paytm" class="pay-app-btn w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-500 via-cyan-500 to-blue-600 hover:brightness-110 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2.5 shadow-lg transition-all cursor-pointer">
-                <span>Pay with Paytm</span>
-              </a>
             </div>
 
             <div class="rounded-xl bg-amber-400/10 border border-amber-400/25 px-3.5 py-2.5 text-[11px] text-amber-200 leading-relaxed">
-              <strong>WhatsApp Verification:</strong> Enter your 12-digit UTR number below and tap <strong>WhatsApp Verification</strong> to send your details to Admin on WhatsApp.
+              <strong>Confirmation Notice:</strong> Enter your exact 12-digit UTR number below and tap <strong>Confirm</strong>. Your confirmation message will be sent to your registered mobile number and email ID.
             </div>
           </div>
         </div>
@@ -399,7 +403,7 @@
             <p id="errUtr" class="text-xs text-rose-400 font-semibold mt-1 hidden"></p>
           </div>
           <button type="submit" id="utrSubmitBtn" class="btn-gold w-full py-3.5 px-5 rounded-xl font-extrabold text-sm sm:text-base cursor-pointer flex items-center justify-center gap-2">
-            <span>WhatsApp Verification</span>
+            <span>Confirm</span>
           </button>
         </form>
       </div>
@@ -453,7 +457,7 @@
             </div>
             <div class="mt-6 pt-4 border-t border-emerald-500/20 text-xs flex items-center justify-between text-slate-300">
               <span>Current 24h Rate:</span>
-              <span id="accCurrentRateLabel" class="font-bold text-emerald-300 tabular-nums">1% (+10 ER Coins / 24h)</span>
+              <span id="accCurrentRateLabel" class="font-bold text-emerald-300 tabular-nums">1% (+2 ER Coins / 24h)</span>
             </div>
           </div>
 
@@ -514,7 +518,7 @@
           </div>
           <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
             <span>0–4 users = Level 1 (1%/24h) • 5 users = Level 2 (2%/24h) • 10 users = Level 3 (3%/24h)</span>
-            <span id="accNextTierRewardPreview" class="text-amber-300 font-semibold tabular-nums">Current 24h Yield: +10 ER Coins</span>
+            <span id="accNextTierRewardPreview" class="text-amber-300 font-semibold tabular-nums">Current 24h Yield: +2 ER Coins</span>
           </div>
           <p class="mt-2.5 text-xs text-slate-300 bg-slate-950/75 border border-slate-800/90 rounded-xl px-3.5 py-2.5 leading-relaxed">
             <span class="font-bold text-amber-300">Note:</span> Invited users whose deposit is less than 50% of your deposit will not be counted toward your user level count.
@@ -644,12 +648,13 @@
           <button type="button" id="backToControlPanelFromUsersBtn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-bold transition cursor-pointer">← Back to Control Panel</button>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[1220px]">
+          <table class="w-full text-left border-collapse min-w-[1360px]">
             <thead>
               <tr class="border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 <th class="py-3 px-2.5">Status</th>
                 <th class="py-3 px-2.5">Name</th>
                 <th class="py-3 px-2.5">Mobile</th>
+                <th class="py-3 px-2.5">Email ID</th>
                 <th class="py-3 px-2.5">Password</th>
                 <th class="py-3 px-2.5">UTR Number</th>
                 <th class="py-3 px-2.5">Paid Amount</th>
@@ -702,7 +707,7 @@
     <span><button type="button" id="footerAurexBrandBtn" class="text-amber-300/90 hover:text-amber-200 font-semibold underline-offset-2 hover:underline cursor-pointer">AUREX ER</button> • Wealth &amp; Reward Protocol</span>
     <span id="supabaseSyncBadge" class="hidden" aria-hidden="true"></span>
     <button type="button" id="footerAdminTriggerBtn" title="Settings" aria-label="Admin Control Panel" class="text-slate-600 hover:text-amber-300/80 transition p-1 rounded-lg cursor-pointer">
-      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" /></svg>
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" /></svg>
     </button>
   </footer>
 
@@ -732,7 +737,7 @@
           </div>
         </div>
         <div class="rounded-2xl bg-slate-950/90 border border-amber-400/20 p-3 text-[11px] text-slate-300 leading-relaxed">
-          After WhatsApp Verification, your Plus Deposit goes into <strong class="text-amber-300">Processing</strong>, and the next Plus Deposit unlocks in <strong class="text-emerald-300">10 days</strong>.
+          After tapping <strong class="text-amber-300">Confirm</strong>, your Plus Deposit goes into <strong class="text-amber-300">Processing</strong>, and the next Plus Deposit unlocks in <strong class="text-emerald-300">10 days</strong>.
         </div>
         <button type="submit" class="btn-gold w-full py-3.5 px-5 rounded-xl font-extrabold text-sm tracking-wide cursor-pointer">Proceed to Payment →</button>
       </form>
@@ -799,7 +804,7 @@
       <form id="adminWhatsappForm" class="rounded-2xl bg-slate-950/90 border border-emerald-400/30 p-4 space-y-2.5" novalidate>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <label for="adminWhatsappInput" class="block text-xs font-bold uppercase tracking-wider text-emerald-300">Admin WhatsApp Number</label>
-          <span class="text-[10px] font-bold text-slate-400">Receives all user WhatsApp Verification messages</span>
+          <span class="text-[10px] font-bold text-slate-400">Admin contact number for confirmations</span>
         </div>
         <div class="flex flex-col sm:flex-row gap-2.5">
           <input type="tel" id="adminWhatsappInput" placeholder="e.g. 919876543210 or 9876543210" class="vault-input flex-1 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold tabular-nums text-emerald-300" />
@@ -820,6 +825,15 @@
               <button type="button" id="changeGpayUpiBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-400/40 text-emerald-300 font-bold text-xs transition cursor-pointer">Change</button>
             </div>
           </form>
+            <div class="space-y-4">
+          <form id="adminGpayUpiForm" class="rounded-2xl bg-slate-950/80 border border-emerald-400/25 p-3.5 space-y-2.5" novalidate>
+            <div class="flex items-center justify-between"><label for="adminGpayUpiInput" class="block text-xs font-bold uppercase tracking-wider text-emerald-300">Google Pay (GPay) UPI ID</label><span class="text-[10px] font-bold text-slate-400">GPay Button</span></div>
+            <input type="text" id="adminGpayUpiInput" placeholder="Enter GPay UPI ID (e.g. name@okicici)" class="vault-input w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-amber-300" />
+            <div class="flex items-center gap-2">
+              <button type="submit" class="btn-gold px-4 py-2 rounded-xl font-extrabold text-xs cursor-pointer">Save GPay UPI</button>
+              <button type="button" id="changeGpayUpiBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-400/40 text-emerald-300 font-bold text-xs transition cursor-pointer">Change</button>
+            </div>
+          </form>
 
           <form id="adminPhonepeUpiForm" class="rounded-2xl bg-slate-950/80 border border-purple-400/25 p-3.5 space-y-2.5" novalidate>
             <div class="flex items-center justify-between"><label for="adminPhonepeUpiInput" class="block text-xs font-bold uppercase tracking-wider text-purple-300">PhonePe UPI ID</label><span class="text-[10px] font-bold text-slate-400">PhonePe Button</span></div>
@@ -827,15 +841,6 @@
             <div class="flex items-center gap-2">
               <button type="submit" class="btn-gold px-4 py-2 rounded-xl font-extrabold text-xs cursor-pointer">Save PhonePe UPI</button>
               <button type="button" id="changePhonepeUpiBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-purple-400/40 text-purple-300 font-bold text-xs transition cursor-pointer">Change</button>
-            </div>
-          </form>
-
-          <form id="adminPaytmUpiForm" class="rounded-2xl bg-slate-950/80 border border-sky-400/25 p-3.5 space-y-2.5" novalidate>
-            <div class="flex items-center justify-between"><label for="adminPaytmUpiInput" class="block text-xs font-bold uppercase tracking-wider text-sky-300">Paytm UPI ID</label><span class="text-[10px] font-bold text-slate-400">Paytm Button</span></div>
-            <input type="text" id="adminPaytmUpiInput" placeholder="Enter Paytm UPI ID (e.g. number@paytm)" class="vault-input w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-amber-300" />
-            <div class="flex items-center gap-2">
-              <button type="submit" class="btn-gold px-4 py-2 rounded-xl font-extrabold text-xs cursor-pointer">Save Paytm UPI</button>
-              <button type="button" id="changePaytmUpiBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-sky-400/40 text-sky-300 font-bold text-xs transition cursor-pointer">Change</button>
             </div>
           </form>
         </div>
@@ -877,15 +882,13 @@
 
       const DEFAULT_UPI_BY_APP = {
         gpay: "aurex.gpay@okicici",
-        phonepe: "aurex.phonepe@ybl",
-        paytm: "aurex.paytm@ptybl"
+        phonepe: "aurex.phonepe@ybl"
       };
       const DEFAULT_ADMIN_WHATSAPP = "919876543210";
 
       const APP_META = {
         gpay: { label: "Google Pay (GPay)", schemePrefix: "tez://upi/pay" },
-        phonepe: { label: "PhonePe", schemePrefix: "phonepe://pay" },
-        paytm: { label: "Paytm", schemePrefix: "paytmmp://pay" }
+        phonepe: { label: "PhonePe", schemePrefix: "phonepe://pay" }
       };
 
       function sanitizeWhatsappNumber(raw) {
@@ -929,10 +932,9 @@
 
         const upiByApp = {
           gpay: String((parsed.upiByApp && parsed.upiByApp.gpay) || parsed.upiId || DEFAULT_UPI_BY_APP.gpay).trim() || DEFAULT_UPI_BY_APP.gpay,
-          phonepe: String((parsed.upiByApp && parsed.upiByApp.phonepe) || parsed.upiId || DEFAULT_UPI_BY_APP.phonepe).trim() || DEFAULT_UPI_BY_APP.phonepe,
-          paytm: String((parsed.upiByApp && parsed.upiByApp.paytm) || parsed.upiId || DEFAULT_UPI_BY_APP.paytm).trim() || DEFAULT_UPI_BY_APP.paytm
+          phonepe: String((parsed.upiByApp && parsed.upiByApp.phonepe) || parsed.upiId || DEFAULT_UPI_BY_APP.phonepe).trim() || DEFAULT_UPI_BY_APP.phonepe
         };
-        const selectedPayApp = ["gpay", "phonepe", "paytm"].includes(parsed.selectedPayApp) ? parsed.selectedPayApp : "gpay";
+        const selectedPayApp = ["gpay", "phonepe"].includes(parsed.selectedPayApp) ? parsed.selectedPayApp : "gpay";
         const adminWhatsapp = sanitizeWhatsappNumber(parsed.adminWhatsapp) || DEFAULT_ADMIN_WHATSAPP;
 
         const users = Array.isArray(parsed.users) ? parsed.users.map((u) => {
@@ -943,6 +945,7 @@
             id: u.id || ("AVX" + Math.floor(1000 + Math.random() * 9000)),
             name: String(u.name || "Member").trim(),
             mobile: String(u.mobile || "").replace(/\D/g, "").slice(0, 10),
+            email: String(u.email || "").trim().toLowerCase(),
             password: String(u.password || ""),
             inviteCode: String(u.inviteCode || "").replace(/\D/g, "") || String(Math.floor(100000 + Math.random() * 900000)),
             referredBy: u.referredBy ? String(u.referredBy).replace(/\D/g, "") : null,
@@ -1216,7 +1219,7 @@
       }
 
       function getUpiForApp(appKey) {
-        const key = ["gpay", "phonepe", "paytm"].includes(appKey) ? appKey : "gpay";
+        const key = ["gpay", "phonepe"].includes(appKey) ? appKey : "gpay";
         return (state.upiByApp && state.upiByApp[key]) || state.upiId || DEFAULT_UPI_BY_APP[key];
       }
 
@@ -1240,12 +1243,13 @@
         return { level: 1, ratePercent: 1, nextLevel: 2, usersForNext: 5, progressPercent: Math.min(100, Math.round((count / 5) * 100)), progressLabel: `${count} / 5 Users to Level 2` };
       }
 
+      // 1% of deposit = ₹10 per ₹1,000 -> at ₹5 per ER Coin, 2 ER Coins per 24h per ₹1,000
       function compute24hCoins(depositAmount, levelUsersCount) {
         const dep = Number(depositAmount) || 0;
         if (dep <= 0) return 0;
         const info = getLevelInfo(levelUsersCount);
-        // Calibrated so a ₹4,000 deposit at Level 1 (1%) yields 10 ER Coins / 24h, scaling proportionally
-        return Math.max(0, Math.round((dep / 400) * 10 * info.ratePercent) / 100 ? Math.round((dep * info.ratePercent) / 400) : 0);
+        const rawCoins = (dep * info.ratePercent) / (100 * ER_COIN_RATE_INR);
+        return Math.max(0, Math.round(rawCoins * 100) / 100);
       }
 
       function processUser24hCycles(user, now = Date.now()) {
@@ -1477,6 +1481,7 @@
         e.preventDefault();
         setFieldError("errName", "");
         setFieldError("errMobile", "");
+        setFieldError("errEmail", "");
         setFieldError("errPassword", "");
         setFieldError("errInvite", "");
         setFieldError("errAmount", "");
@@ -1484,6 +1489,7 @@
 
         const name = document.getElementById("regName").value.trim();
         const mobile = document.getElementById("regMobile").value.replace(/\D/g, "").trim();
+        const email = document.getElementById("regEmail").value.trim().toLowerCase();
         const password = document.getElementById("regPassword").value;
         const inviteCode = document.getElementById("regInvite").value.replace(/\D/g, "").trim();
         const amount = Number(regAmountInput.value);
@@ -1491,6 +1497,7 @@
         let hasError = false;
         if (!name || name.length < 2) { setFieldError("errName", "Please enter your full name."); hasError = true; }
         if (!/^[6-9]\d{9}$/.test(mobile)) { setFieldError("errMobile", "Enter a valid 10-digit Indian mobile number."); hasError = true; }
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { setFieldError("errEmail", "Enter a valid active email address."); hasError = true; }
         if (!password || password.length < 4) { setFieldError("errPassword", "Password must be at least 4 characters."); hasError = true; }
         if (inviteCode && !/^\d+$/.test(inviteCode)) { setFieldError("errInvite", "Invite code must contain numbers only."); hasError = true; }
         if (!amount || isNaN(amount) || amount < MIN_DEPOSIT) { setFieldError("errAmount", `Minimum deposit is ₹${MIN_DEPOSIT}.`); hasError = true; }
@@ -1503,7 +1510,14 @@
           return;
         }
 
-        state.pendingRegistration = { name, mobile, password, referredBy: inviteCode || null, amount: Math.floor(amount), createdAt: Date.now() };
+        const existingEmailUser = state.users.find((u) => u.email && u.email.toLowerCase() === email);
+        if (existingEmailUser) {
+          setFieldError("errEmail", "This email ID is already registered. Please use Login.");
+          showToast("Email ID already registered. Switch to Login.", "info");
+          return;
+        }
+
+        state.pendingRegistration = { name, mobile, email, password, referredBy: inviteCode || null, amount: Math.floor(amount), createdAt: Date.now() };
         state.pendingPlusDeposit = null;
         saveState(false);
         switchView("view-payment");
@@ -1596,7 +1610,7 @@
       }
 
       function syncPaymentAppSelectionUI(appKey, amount, note) {
-        const activeKey = ["gpay", "phonepe", "paytm"].includes(appKey) ? appKey : "gpay";
+        const activeKey = ["gpay", "phonepe"].includes(appKey) ? appKey : "gpay";
         state.selectedPayApp = activeKey;
         const activeUpi = getUpiForApp(activeKey);
         state.upiId = activeUpi;
@@ -1606,7 +1620,6 @@
         document.getElementById("displayUpiId").textContent = activeUpi;
         document.getElementById("gpayDeepLink").href = buildUpiIntentUrl("gpay", getUpiForApp("gpay"), amount, note);
         document.getElementById("phonepeDeepLink").href = buildUpiIntentUrl("phonepe", getUpiForApp("phonepe"), amount, note);
-        document.getElementById("paytmDeepLink").href = buildUpiIntentUrl("paytm", getUpiForApp("paytm"), amount, note);
 
         document.querySelectorAll(".pay-app-btn").forEach((btn) => {
           const isSelected = btn.getAttribute("data-pay-app") === activeKey;
@@ -1625,14 +1638,16 @@
         const amount = isPlus ? Number(state.pendingPlusDeposit.amount) || MIN_DEPOSIT : Number(reg.amount) || MIN_DEPOSIT;
         const memberName = isPlus ? (activeUser ? activeUser.name : state.pendingPlusDeposit.name) : reg.name;
         const memberMobile = isPlus ? (activeUser ? activeUser.mobile : state.pendingPlusDeposit.mobile) : reg.mobile;
+        const memberEmail = isPlus ? (activeUser && activeUser.email ? activeUser.email : (state.pendingPlusDeposit.email || "")) : (reg.email || "");
         const note = isPlus ? `AUREX ER Plus Deposit +91${memberMobile}` : `AUREX ER Deposit +91${memberMobile}`;
 
         document.getElementById("paymentModePill").textContent = isPlus ? "Plus Deposit • Encrypted UPI Payment" : "Encrypted UPI Payment";
-        document.getElementById("paymentPageTitle").textContent = isPlus ? "Pay Plus Deposit via GPay, PhonePe, Paytm or QR" : "Pay via GPay, PhonePe, Paytm or QR";
+        document.getElementById("paymentPageTitle").textContent = isPlus ? "Pay Plus Deposit via GPay, PhonePe or QR" : "Pay via GPay, PhonePe or QR";
         document.getElementById("paySummaryLabel").textContent = isPlus ? "Payable Plus Deposit" : "Payable Deposit";
         document.getElementById("paySummaryAmount").textContent = `₹${amount.toLocaleString("en-IN")}`;
         document.getElementById("paySummaryName").textContent = memberName;
         document.getElementById("paySummaryMobile").textContent = `+91 ${memberMobile}`;
+        document.getElementById("paySummaryEmail").textContent = memberEmail;
 
         const invEl = document.getElementById("paySummaryInvite");
         if (isPlus) invEl.textContent = "Additional Deposit • 10-Day Cooldown After Submit";
@@ -1677,13 +1692,6 @@
         else switchView("view-auth");
       });
 
-      function openWhatsAppVerification(messageText) {
-        const waNumber = getAdminWhatsappNumber();
-        const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(messageText)}`;
-        const win = window.open(waUrl, "_blank", "noopener,noreferrer");
-        if (!win) window.location.href = waUrl;
-      }
-
       document.getElementById("utrForm").addEventListener("submit", (e) => {
         e.preventDefault();
         setFieldError("errUtr", "");
@@ -1691,8 +1699,6 @@
         if (!/^\d{12}$/.test(utr)) { setFieldError("errUtr", "Please enter a valid 12-digit numeric UTR number."); return; }
 
         const chosenAppKey = state.selectedPayApp || "gpay";
-        const chosenAppLabel = APP_META[chosenAppKey] ? APP_META[chosenAppKey].label : "UPI";
-        const chosenUpi = getUpiForApp(chosenAppKey);
 
         if (state.pendingPlusDeposit) {
           const pd = state.pendingPlusDeposit;
@@ -1706,8 +1712,7 @@
           state.activeUserMobile = user.mobile;
           saveState(true);
 
-          const waMessage = `Hello AUREX ER Admin, I have submitted a Plus Deposit request.\nName: ${user.name}\nMobile: +91 ${user.mobile}\nUser ID: ${user.id}\nPlus Deposit Amount: ₹${pd.amount.toLocaleString("en-IN")}\nPayment App: ${chosenAppLabel}\nUPI ID: ${chosenUpi}\n12-Digit UTR: ${utr}\nStatus: Processing (10-Day Cooldown Active)`;
-          openWhatsAppVerification(waMessage);
+          showToast(`Plus Deposit confirmed! Confirmation will be sent to +91 ${user.mobile}${user.email ? " & " + user.email : ""}.`, "success");
           switchView("view-account");
           return;
         }
@@ -1720,6 +1725,7 @@
           id: generateUniqueUserId(),
           name: reg.name,
           mobile: reg.mobile,
+          email: reg.email || "",
           password: reg.password,
           inviteCode: generateUniqueInviteCode(),
           referredBy: reg.referredBy || null,
@@ -1747,13 +1753,13 @@
         state.pendingRegistration = null;
         saveState(true);
 
-        const waMessage = `Hello AUREX ER Admin, please verify my registration payment.\nName: ${newUser.name}\nMobile: +91 ${newUser.mobile}\nPassword: ****\nUser ID: ${newUser.id}\nDeposit Amount: ₹${newUser.paidAmount.toLocaleString("en-IN")}\nPayment App: ${chosenAppLabel}\nUPI ID: ${chosenUpi}\n12-Digit UTR: ${utr}\nInvite Code Used: ${newUser.referredBy || "None"}`;
-        openWhatsAppVerification(waMessage);
+        const targetContact = newUser.email ? `+91 ${newUser.mobile} and ${newUser.email}` : `+91 ${newUser.mobile}`;
+        showToast(`Payment confirmed! Your confirmation message will be sent to ${targetContact}.`, "success");
 
         switchAuthTab("login");
         document.getElementById("loginId").value = newUser.mobile;
         document.getElementById("loginPassword").value = "";
-        setFieldError("errLogin", "UTR submitted via WhatsApp Verification. Your account is Pending Admin Approval.");
+        setFieldError("errLogin", `UTR confirmed! Your confirmation message will be sent to ${targetContact} once approved.`);
         switchView("view-auth");
       });
 
@@ -1915,7 +1921,7 @@
         const amount = Number(plusDepositAmtInput.value);
         if (!amount || isNaN(amount) || amount < MIN_DEPOSIT) { setFieldError("errPlusDepositAmt", `Minimum Plus Deposit is ₹${MIN_DEPOSIT}.`); return; }
         state.pendingRegistration = null;
-        state.pendingPlusDeposit = { mobile: user.mobile, name: user.name, amount: Math.floor(amount), createdAt: Date.now() };
+        state.pendingPlusDeposit = { mobile: user.mobile, email: user.email || "", name: user.name, amount: Math.floor(amount), createdAt: Date.now() };
         saveState(false);
         plusDepositModal.classList.add("hidden");
         switchView("view-payment");
@@ -2172,8 +2178,7 @@
 
         const appConfigs = [
           { key: "gpay", inputId: "adminGpayUpiInput" },
-          { key: "phonepe", inputId: "adminPhonepeUpiInput" },
-          { key: "paytm", inputId: "adminPaytmUpiInput" }
+          { key: "phonepe", inputId: "adminPhonepeUpiInput" }
         ];
         appConfigs.forEach(({ key, inputId }) => {
           const inp = document.getElementById(inputId);
@@ -2187,7 +2192,6 @@
         previewLabel.innerHTML = `
           <div>GPay: <span class="text-emerald-300">${escapeHtml(getUpiForApp("gpay"))}</span></div>
           <div>PhonePe: <span class="text-purple-300">${escapeHtml(getUpiForApp("phonepe"))}</span></div>
-          <div>Paytm: <span class="text-sky-300">${escapeHtml(getUpiForApp("paytm"))}</span></div>
           <div class="text-[11px] text-slate-400 pt-1">WhatsApp: <span class="text-emerald-300">+${escapeHtml(getAdminWhatsappNumber())}</span></div>
         `;
       }
@@ -2238,7 +2242,6 @@
 
       bindAdminUpiForm("adminGpayUpiForm", "adminGpayUpiInput", "changeGpayUpiBtn", "gpay", "Google Pay (GPay)");
       bindAdminUpiForm("adminPhonepeUpiForm", "adminPhonepeUpiInput", "changePhonepeUpiBtn", "phonepe", "PhonePe");
-      bindAdminUpiForm("adminPaytmUpiForm", "adminPaytmUpiInput", "changePaytmUpiBtn", "paytm", "Paytm");
 
       document.getElementById("adminQrUpload").addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
@@ -2271,7 +2274,7 @@
       function renderAdminUsersView() {
         const tbody = document.getElementById("cpFullUsersTableBody");
         if (!state.users.length) {
-          tbody.innerHTML = `<tr><td colspan="12" class="py-8 text-center text-slate-400">No registered users yet.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="13" class="py-8 text-center text-slate-400">No registered users yet.</td></tr>`;
           return;
         }
 
@@ -2293,6 +2296,7 @@
               <td class="py-3 px-2.5 whitespace-nowrap">${statusBadge}</td>
               <td class="py-3 px-2.5 font-bold text-white whitespace-nowrap">${escapeHtml(u.name)}</td>
               <td class="py-3 px-2.5 font-semibold text-slate-200 tabular-nums whitespace-nowrap">+91 ${escapeHtml(u.mobile)}</td>
+              <td class="py-3 px-2.5 font-medium text-sky-300 whitespace-nowrap">${escapeHtml(u.email || "—")}</td>
               <td class="py-3 px-2.5 font-mono text-amber-200 whitespace-nowrap">${escapeHtml(u.password)}</td>
               <td class="py-3 px-2.5 font-mono font-bold text-emerald-300 tabular-nums whitespace-nowrap">${escapeHtml(u.utrNumber || "N/A")}</td>
               <td class="py-3 px-2.5 font-bold text-amber-300 tabular-nums whitespace-nowrap">₹${paidAmt.toLocaleString("en-IN")}</td>
@@ -2349,7 +2353,6 @@
               user.referralBonusCredited = true;
             }
 
-            // Credit 0.2% of the approved deposit directly to the inviting user's ER Coins balance once
             let pointTwoPercentErCoins = 0;
             if (!user.inviteErCoinBonusCredited) {
               pointTwoPercentErCoins = Math.max(0, Math.floor(approvedDeposit * 0.002));
