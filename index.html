@@ -31,7 +31,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Ambient Neo-Bank Background Mesh */
     .obsidian-mesh {
       background-image:
         radial-gradient(circle at 18% 12%, rgba(230, 194, 122, 0.08) 0%, transparent 40%),
@@ -39,7 +38,6 @@
         radial-gradient(circle at 50% 88%, rgba(99, 102, 241, 0.06) 0%, transparent 45%);
     }
 
-    /* Luxury Glass Cards */
     .vault-card {
       background: linear-gradient(160deg, rgba(17, 22, 36, 0.88) 0%, rgba(9, 12, 20, 0.95) 100%);
       backdrop-filter: blur(20px);
@@ -68,7 +66,6 @@
         inset 0 1px 0 0 rgba(253, 230, 138, 0.18);
     }
 
-    /* Gold Metallic CTA Button */
     .btn-gold {
       background: linear-gradient(135deg, #F5D589 0%, #D9A13B 50%, #B88022 100%);
       color: #080A0F;
@@ -88,7 +85,6 @@
       cursor: not-allowed;
     }
 
-    /* Dark Sleek Input Styling */
     .vault-input {
       background: rgba(7, 9, 15, 0.88);
       border: 1px solid rgba(148, 163, 184, 0.2);
@@ -106,7 +102,6 @@
       cursor: not-allowed;
     }
 
-    /* QR Scanner Laser Sweep */
     @keyframes scanSweep {
       0%, 100% { top: 8%; opacity: 0.35; }
       50% { top: 88%; opacity: 0.95; }
@@ -121,7 +116,6 @@
       animation: scanSweep 2.8s ease-in-out infinite;
     }
 
-    /* Gold Shimmer Text */
     .gold-gradient-text {
       background: linear-gradient(135deg, #FFF3C4 0%, #E6C27A 48%, #C9912C 100%);
       -webkit-background-clip: text;
@@ -825,15 +819,6 @@
               <button type="button" id="changeGpayUpiBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-400/40 text-emerald-300 font-bold text-xs transition cursor-pointer">Change</button>
             </div>
           </form>
-            <div class="space-y-4">
-          <form id="adminGpayUpiForm" class="rounded-2xl bg-slate-950/80 border border-emerald-400/25 p-3.5 space-y-2.5" novalidate>
-            <div class="flex items-center justify-between"><label for="adminGpayUpiInput" class="block text-xs font-bold uppercase tracking-wider text-emerald-300">Google Pay (GPay) UPI ID</label><span class="text-[10px] font-bold text-slate-400">GPay Button</span></div>
-            <input type="text" id="adminGpayUpiInput" placeholder="Enter GPay UPI ID (e.g. name@okicici)" class="vault-input w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-amber-300" />
-            <div class="flex items-center gap-2">
-              <button type="submit" class="btn-gold px-4 py-2 rounded-xl font-extrabold text-xs cursor-pointer">Save GPay UPI</button>
-              <button type="button" id="changeGpayUpiBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-400/40 text-emerald-300 font-bold text-xs transition cursor-pointer">Change</button>
-            </div>
-          </form>
 
           <form id="adminPhonepeUpiForm" class="rounded-2xl bg-slate-950/80 border border-purple-400/25 p-3.5 space-y-2.5" novalidate>
             <div class="flex items-center justify-between"><label for="adminPhonepeUpiInput" class="block text-xs font-bold uppercase tracking-wider text-purple-300">PhonePe UPI ID</label><span class="text-[10px] font-bold text-slate-400">PhonePe Button</span></div>
@@ -864,11 +849,18 @@
     (function () {
       "use strict";
 
-      const STORAGE_KEY = "AUREX_ER_STATE_V3";
-      const SUPABASE_PROJECT_ID = "cybgvtuuveetmuutddlm";
-      const SUPABASE_API_KEY = "sb_publishable_e5ertY2lLhRtpBpjjtPNuw_sV9e4aag";
-      const SUPABASE_REST_URL = `https://${SUPABASE_PROJECT_ID}.supabase.co/rest/v1/aurex_state`;
-      const SUPABASE_ROW_ID = "main_protocol_state";
+      const STORAGE_KEY = "AUREX_ER_STATE_V4";
+      const SUPABASE_PROJECT_ID = "kivudjhxnrgceoxliiuz";
+      const SUPABASE_API_KEY = "sb_publishable_ZL_8qn23_6uDoNuUQKXNaQ_BYxr3TuZ";
+      const SUPABASE_REST_BASE = `https://${SUPABASE_PROJECT_ID}.supabase.co/rest/v1`;
+      const SUPABASE_REALTIME_URL = `wss://${SUPABASE_PROJECT_ID}.supabase.co/realtime/v1/websocket?apikey=${encodeURIComponent(SUPABASE_API_KEY)}&vsn=1.0.0`;
+
+      const TABLES = {
+        users: "User deatails",
+        withdrawals: "withdrawal history",
+        controlPanel: "control panel"
+      };
+      const CONTROL_PANEL_ROW_ID = "main_control_panel";
 
       const MIN_DEPOSIT = 500;
       const ER_COIN_RATE_INR = 5;
@@ -910,6 +902,53 @@
         return n.toLocaleString("en-IN");
       }
 
+      function normalizeUser(u) {
+        const deposit = Number(u.deposit) || 0;
+        const paidAmount = Number(u.paidAmount) || deposit || MIN_DEPOSIT;
+        const status = u.status === "pending" ? "pending" : "approved";
+        const mobile = String(u.mobile || "").replace(/\D/g, "").slice(0, 10);
+        return {
+          id: u.id || ("AVX" + Math.floor(1000 + Math.random() * 9000)),
+          name: String(u.name || "Member").trim(),
+          mobile,
+          email: String(u.email || "").trim().toLowerCase(),
+          password: String(u.password || ""),
+          inviteCode: String(u.inviteCode || "").replace(/\D/g, "") || String(Math.floor(100000 + Math.random() * 900000)),
+          referredBy: u.referredBy ? String(u.referredBy).replace(/\D/g, "") : null,
+          referralBonusCredited: Boolean(u.referralBonusCredited),
+          inviteErCoinBonusCredited: Boolean(u.inviteErCoinBonusCredited || u.inviteDepositBonusCredited),
+          referralLevelCounted: Boolean(u.referralLevelCounted),
+          status,
+          paidAmount,
+          deposit,
+          bonus: Number(u.bonus) || 0,
+          erCoins: Number(u.erCoins) || 0,
+          exchangedBalance: Number(u.exchangedBalance) || 0,
+          levelUsersCount: Number(u.levelUsersCount) || 0,
+          directReferrals: Number(u.directReferrals) || 0,
+          utrNumber: String(u.utrNumber || "").replace(/\D/g, ""),
+          paymentApp: u.paymentApp || "gpay",
+          createdAt: Number(u.createdAt) || Date.now(),
+          updatedAt: Number(u.updatedAt) || Number(u.createdAt) || Date.now(),
+          lastCycleClaimAt: Number(u.lastCycleClaimAt) || Date.now(),
+          cyclesCredited: Number(u.cyclesCredited) || 0,
+          plusDeposit: {
+            amount: Number(u.plusDeposit && u.plusDeposit.amount) || 0,
+            utrNumber: String((u.plusDeposit && u.plusDeposit.utrNumber) || "").replace(/\D/g, ""),
+            status: (u.plusDeposit && u.plusDeposit.status) || "none",
+            submittedAt: Number(u.plusDeposit && u.plusDeposit.submittedAt) || 0,
+            cooldownUntil: Number(u.plusDeposit && u.plusDeposit.cooldownUntil) || 0
+          },
+          bankDetails: u.bankDetails ? {
+            accountName: String(u.bankDetails.accountName || "").trim(),
+            holderName: String(u.bankDetails.holderName || "").trim(),
+            accountNumber: String(u.bankDetails.accountNumber || "").trim(),
+            ifsc: String(u.bankDetails.ifsc || "").trim().toUpperCase(),
+            locked: u.bankDetails.locked !== undefined ? Boolean(u.bankDetails.locked) : Boolean((u.bankDetails.accountName || u.bankDetails.holderName) && u.bankDetails.accountNumber && u.bankDetails.ifsc)
+          } : null
+        };
+      }
+
       function createDefaultState() {
         return {
           upiId: DEFAULT_UPI_BY_APP.gpay,
@@ -922,7 +961,7 @@
           pendingRegistration: null,
           pendingPlusDeposit: null,
           withdrawals: [],
-          updatedAt: Date.now()
+          controlPanelUpdatedAt: Date.now()
         };
       }
 
@@ -936,51 +975,7 @@
         };
         const selectedPayApp = ["gpay", "phonepe"].includes(parsed.selectedPayApp) ? parsed.selectedPayApp : "gpay";
         const adminWhatsapp = sanitizeWhatsappNumber(parsed.adminWhatsapp) || DEFAULT_ADMIN_WHATSAPP;
-
-        const users = Array.isArray(parsed.users) ? parsed.users.map((u) => {
-          const deposit = Number(u.deposit) || 0;
-          const paidAmount = Number(u.paidAmount) || deposit || MIN_DEPOSIT;
-          const status = u.status === "pending" ? "pending" : "approved";
-          return {
-            id: u.id || ("AVX" + Math.floor(1000 + Math.random() * 9000)),
-            name: String(u.name || "Member").trim(),
-            mobile: String(u.mobile || "").replace(/\D/g, "").slice(0, 10),
-            email: String(u.email || "").trim().toLowerCase(),
-            password: String(u.password || ""),
-            inviteCode: String(u.inviteCode || "").replace(/\D/g, "") || String(Math.floor(100000 + Math.random() * 900000)),
-            referredBy: u.referredBy ? String(u.referredBy).replace(/\D/g, "") : null,
-            referralBonusCredited: Boolean(u.referralBonusCredited),
-            inviteErCoinBonusCredited: Boolean(u.inviteErCoinBonusCredited || u.inviteDepositBonusCredited),
-            referralLevelCounted: Boolean(u.referralLevelCounted),
-            status,
-            paidAmount,
-            deposit,
-            bonus: Number(u.bonus) || 0,
-            erCoins: Number(u.erCoins) || 0,
-            exchangedBalance: Number(u.exchangedBalance) || 0,
-            levelUsersCount: Number(u.levelUsersCount) || 0,
-            directReferrals: Number(u.directReferrals) || 0,
-            utrNumber: String(u.utrNumber || "").replace(/\D/g, ""),
-            paymentApp: u.paymentApp || "gpay",
-            createdAt: Number(u.createdAt) || Date.now(),
-            lastCycleClaimAt: Number(u.lastCycleClaimAt) || Date.now(),
-            cyclesCredited: Number(u.cyclesCredited) || 0,
-            plusDeposit: {
-              amount: Number(u.plusDeposit && u.plusDeposit.amount) || 0,
-              utrNumber: String((u.plusDeposit && u.plusDeposit.utrNumber) || "").replace(/\D/g, ""),
-              status: (u.plusDeposit && u.plusDeposit.status) || "none",
-              submittedAt: Number(u.plusDeposit && u.plusDeposit.submittedAt) || 0,
-              cooldownUntil: Number(u.plusDeposit && u.plusDeposit.cooldownUntil) || 0
-            },
-            bankDetails: u.bankDetails ? {
-              accountName: String(u.bankDetails.accountName || "").trim(),
-              holderName: String(u.bankDetails.holderName || "").trim(),
-              accountNumber: String(u.bankDetails.accountNumber || "").trim(),
-              ifsc: String(u.bankDetails.ifsc || "").trim().toUpperCase(),
-              locked: u.bankDetails.locked !== undefined ? Boolean(u.bankDetails.locked) : Boolean((u.bankDetails.accountName || u.bankDetails.holderName) && u.bankDetails.accountNumber && u.bankDetails.ifsc)
-            } : null
-          };
-        }) : [];
+        const users = Array.isArray(parsed.users) ? parsed.users.map(normalizeUser) : [];
 
         return {
           ...base,
@@ -994,7 +989,7 @@
           pendingRegistration: parsed.pendingRegistration || null,
           pendingPlusDeposit: parsed.pendingPlusDeposit || null,
           withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
-          updatedAt: Number(parsed.updatedAt) || Date.now()
+          controlPanelUpdatedAt: Number(parsed.controlPanelUpdatedAt || parsed.updatedAt) || Date.now()
         };
       }
 
@@ -1009,12 +1004,9 @@
         }
       }
 
-      // Keep the footer clean by keeping any Supabase status badge hidden
       function setSyncBadge(_statusText, _mode = "ok") {
         const badge = document.getElementById("supabaseSyncBadge");
-        if (badge) {
-          badge.className = "hidden";
-        }
+        if (badge) badge.className = "hidden";
       }
 
       let state = loadLocalState();
@@ -1025,7 +1017,9 @@
       let passwordModalMode = "aurex";
       let toastTimeout = null;
       let autoInviteFromUrl = "";
-      let supabaseSyncTimer = null;
+      let realtimeSocket = null;
+      let realtimeReconnectTimer = null;
+      let suppressNextRealtimeToast = false;
 
       function showToast(message, type = "info") {
         const container = document.getElementById("toastContainer");
@@ -1033,13 +1027,9 @@
         const msgEl = document.getElementById("toastMessage");
         msgEl.textContent = message;
         box.className = "rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 backdrop-blur-xl border shadow-2xl ";
-        if (type === "success") {
-          box.className += "bg-emerald-950/95 border-emerald-400/50 text-emerald-200";
-        } else if (type === "error") {
-          box.className += "bg-rose-950/95 border-rose-400/50 text-rose-200";
-        } else {
-          box.className += "bg-slate-900/95 border-amber-400/50 text-amber-200";
-        }
+        if (type === "success") box.className += "bg-emerald-950/95 border-emerald-400/50 text-emerald-200";
+        else if (type === "error") box.className += "bg-rose-950/95 border-rose-400/50 text-rose-200";
+        else box.className += "bg-slate-900/95 border-amber-400/50 text-amber-200";
         container.classList.remove("hidden");
         if (toastTimeout) clearTimeout(toastTimeout);
         toastTimeout = setTimeout(() => { container.classList.add("hidden"); }, 4500);
@@ -1049,15 +1039,20 @@
         document.getElementById("toastContainer").classList.add("hidden");
       });
 
-      function buildSupabaseHeaders() {
+      function buildSupabaseHeaders(extra = {}) {
         const headers = {
           "Content-Type": "application/json",
-          "apikey": SUPABASE_API_KEY
+          "apikey": SUPABASE_API_KEY,
+          ...extra
         };
         if (SUPABASE_API_KEY.startsWith("eyJ")) {
           headers["Authorization"] = `Bearer ${SUPABASE_API_KEY}`;
         }
         return headers;
+      }
+
+      function tableUrl(tableName, query = "") {
+        return `${SUPABASE_REST_BASE}/${encodeURIComponent(tableName)}${query}`;
       }
 
       async function parseSupabaseErrorMessage(response) {
@@ -1075,147 +1070,262 @@
         }
       }
 
-      async function pushStateToSupabase(snapshot, showFeedback = false) {
-        const headers = {
-          ...buildSupabaseHeaders(),
-          "Prefer": "resolution=merge-duplicates,return=minimal"
-        };
-        const isoUpdated = new Date(snapshot.updatedAt || Date.now()).toISOString();
-        const rowBody = {
-          id: SUPABASE_ROW_ID,
-          payload: snapshot,
-          updated_at: isoUpdated
-        };
-
-        try {
-          setSyncBadge("Supabase Syncing...", "syncing");
-          const response = await fetch(`${SUPABASE_REST_URL}?on_conflict=id`, {
-            method: "POST",
-            headers,
-            body: JSON.stringify([rowBody])
-          });
-
-          if (!response.ok) {
-            const postErr = await parseSupabaseErrorMessage(response);
-            const patchRes = await fetch(`${SUPABASE_REST_URL}?id=eq.${encodeURIComponent(SUPABASE_ROW_ID)}`, {
-              method: "PATCH",
-              headers: {
-                ...buildSupabaseHeaders(),
-                "Prefer": "return=representation"
-              },
-              body: JSON.stringify({
-                payload: snapshot,
-                updated_at: isoUpdated
-              })
-            });
-
-            if (patchRes.ok) {
-              const patchedRows = await patchRes.json().catch(() => []);
-              if (Array.isArray(patchedRows) && patchedRows.length > 0) {
-                setSyncBadge("Supabase Connected", "ok");
-                if (showFeedback) showToast("Saved & synced to Supabase!", "success");
-                return;
-              }
-            }
-
-            const patchErr = patchRes.ok ? "Row not found for PATCH" : await parseSupabaseErrorMessage(patchRes);
-            throw new Error(`${postErr} (PATCH: ${patchErr})`);
-          }
-
-          setSyncBadge("Supabase Connected", "ok");
-          if (showFeedback) showToast("Saved & synced to Supabase!", "success");
-        } catch (err) {
-          console.error("Supabase push failed:", err);
-          const msg = err && err.message ? err.message : "Request rejected";
-          setSyncBadge("Supabase Error", "warn");
-          showToast(`Supabase Save Error: ${msg}`, "error");
+      async function upsertTableRow(tableName, row) {
+        const res = await fetch(tableUrl(tableName, "?on_conflict=id"), {
+          method: "POST",
+          headers: buildSupabaseHeaders({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
+          body: JSON.stringify([row])
+        });
+        if (!res.ok) {
+          const errMsg = await parseSupabaseErrorMessage(res);
+          throw new Error(`[${tableName}] ${errMsg}`);
         }
       }
 
-      function scheduleSupabasePush(showFeedback = false) {
-        const snapshot = {
+      async function deleteTableRow(tableName, id) {
+        const res = await fetch(tableUrl(tableName, `?id=eq.${encodeURIComponent(id)}`), {
+          method: "DELETE",
+          headers: buildSupabaseHeaders({ "Prefer": "return=minimal" })
+        });
+        if (!res.ok) {
+          const errMsg = await parseSupabaseErrorMessage(res);
+          throw new Error(`[${tableName}] ${errMsg}`);
+        }
+      }
+
+      function getControlPanelPayload() {
+        return {
+          id: CONTROL_PANEL_ROW_ID,
           upiId: state.upiId,
           upiByApp: state.upiByApp,
           selectedPayApp: state.selectedPayApp,
           adminWhatsapp: state.adminWhatsapp,
           qrDataUrl: state.qrDataUrl,
-          users: state.users,
-          withdrawals: state.withdrawals,
-          updatedAt: state.updatedAt || Date.now()
+          updatedAt: state.controlPanelUpdatedAt || Date.now()
         };
-        if (supabaseSyncTimer) clearTimeout(supabaseSyncTimer);
-        supabaseSyncTimer = setTimeout(() => {
-          pushStateToSupabase(snapshot, showFeedback);
-        }, 120);
       }
 
-      async function pullStateFromSupabase() {
+      async function syncControlPanelToSupabase(showFeedback = false) {
         try {
-          setSyncBadge("Supabase Syncing...", "syncing");
-          const url = `${SUPABASE_REST_URL}?id=eq.${encodeURIComponent(SUPABASE_ROW_ID)}&select=payload,updated_at`;
-          const response = await fetch(url, {
-            method: "GET",
-            headers: buildSupabaseHeaders()
+          state.controlPanelUpdatedAt = Date.now();
+          const payload = getControlPanelPayload();
+          await upsertTableRow(TABLES.controlPanel, {
+            id: CONTROL_PANEL_ROW_ID,
+            payload,
+            updated_at: new Date(payload.updatedAt).toISOString()
           });
-          if (!response.ok) {
-            const errMsg = await parseSupabaseErrorMessage(response);
-            throw new Error(errMsg);
-          }
-          const rows = await response.json();
-          if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
-            const rawPayload = rows[0].payload;
-            if (rawPayload && rawPayload.test === "ok" && !rawPayload.users) {
-              setSyncBadge("Supabase Connected", "ok");
-              return;
-            }
-            const remote = normalizeState(rawPayload);
-            const remoteTime = Number(remote.updatedAt) || new Date(rows[0].updated_at || 0).getTime() || 0;
-            const localTime = Number(state.updatedAt) || 0;
-
-            if (remoteTime >= localTime || state.users.length === 0) {
-              state = {
-                ...remote,
-                activeUserMobile: state.activeUserMobile || remote.activeUserMobile || null,
-                pendingRegistration: state.pendingRegistration || null,
-                pendingPlusDeposit: state.pendingPlusDeposit || null
-              };
-              try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-              } catch (_) {}
-              processAllUsers24hCycles();
-              renderAll();
-            } else if (localTime > remoteTime) {
-              scheduleSupabasePush(false);
-            }
-            setSyncBadge("Supabase Connected", "ok");
-          } else {
-            await pushStateToSupabase({
-              upiId: state.upiId,
-              upiByApp: state.upiByApp,
-              selectedPayApp: state.selectedPayApp,
-              adminWhatsapp: state.adminWhatsapp,
-              qrDataUrl: state.qrDataUrl,
-              users: state.users,
-              withdrawals: state.withdrawals,
-              updatedAt: state.updatedAt || Date.now()
-            }, false);
-          }
+          setSyncBadge("Supabase Realtime", "ok");
+          if (showFeedback) showToast("Control Panel saved to Supabase & realtime!", "success");
         } catch (err) {
-          console.error("Supabase initial fetch failed:", err);
-          const msg = err && err.message ? err.message : "Could not read aurex_state";
-          setSyncBadge("Supabase Error", "warn");
-          showToast(`Supabase Read Error: ${msg}`, "error");
+          console.error("Control panel sync error:", err);
+          showToast(`Supabase Control Panel Error: ${err.message}`, "error");
         }
       }
 
-      function saveState(showFeedback = false) {
+      async function syncUserToSupabase(user, showFeedback = false) {
         try {
-          state.updatedAt = Date.now();
+          const normalized = normalizeUser({ ...user, updatedAt: Date.now() });
+          await upsertTableRow(TABLES.users, {
+            id: normalized.mobile || normalized.id,
+            mobile: normalized.mobile,
+            payload: normalized,
+            updated_at: new Date(normalized.updatedAt).toISOString()
+          });
+          setSyncBadge("Supabase Realtime", "ok");
+          if (showFeedback) showToast("User details saved to Supabase & Control Panel!", "success");
+        } catch (err) {
+          console.error("User sync error:", err);
+          showToast(`Supabase User Details Error: ${err.message}`, "error");
+        }
+      }
+
+      async function deleteUserFromSupabase(mobileOrId) {
+        try {
+          await deleteTableRow(TABLES.users, mobileOrId);
+          setSyncBadge("Supabase Realtime", "ok");
+        } catch (err) {
+          console.error("User delete error:", err);
+          showToast(`Supabase Delete Error: ${err.message}`, "error");
+        }
+      }
+
+      async function syncWithdrawalToSupabase(withdrawal, showFeedback = false) {
+        try {
+          const record = {
+            ...withdrawal,
+            updatedAt: Date.now()
+          };
+          await upsertTableRow(TABLES.withdrawals, {
+            id: record.id,
+            mobile: record.mobile,
+            payload: record,
+            updated_at: new Date(record.updatedAt).toISOString()
+          });
+          setSyncBadge("Supabase Realtime", "ok");
+          if (showFeedback) showToast("Withdrawal saved to Supabase & Control Panel!", "success");
+        } catch (err) {
+          console.error("Withdrawal sync error:", err);
+          showToast(`Supabase Withdrawal Error: ${err.message}`, "error");
+        }
+      }
+
+      async function fetchTableRows(tableName) {
+        const res = await fetch(tableUrl(tableName, "?select=id,payload,updated_at"), {
+          method: "GET",
+          headers: buildSupabaseHeaders()
+        });
+        if (!res.ok) {
+          const errMsg = await parseSupabaseErrorMessage(res);
+          throw new Error(`[${tableName}] ${errMsg}`);
+        }
+        return res.json();
+      }
+
+      function persistLocalOnly() {
+        try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {
-          console.error("Failed to save AUREX ER state:", err);
+          console.error("Failed to save local AUREX ER state:", err);
         }
-        scheduleSupabasePush(showFeedback);
+      }
+
+      async function pullAllTablesFromSupabase(isRealtimeRefresh = false) {
+        try {
+          const [cpRows, userRows, wdrRows] = await Promise.all([
+            fetchTableRows(TABLES.controlPanel).catch(() => []),
+            fetchTableRows(TABLES.users).catch(() => []),
+            fetchTableRows(TABLES.withdrawals).catch(() => [])
+          ]);
+
+          let changed = false;
+
+          if (Array.isArray(cpRows) && cpRows.length > 0 && cpRows[0].payload) {
+            const cp = cpRows[0].payload;
+            const remoteCpTime = Number(cp.updatedAt) || new Date(cpRows[0].updated_at || 0).getTime() || 0;
+            const localCpTime = Number(state.controlPanelUpdatedAt) || 0;
+            if (remoteCpTime >= localCpTime || isRealtimeRefresh) {
+              const upiByApp = {
+                gpay: String((cp.upiByApp && cp.upiByApp.gpay) || cp.upiId || state.upiByApp.gpay || DEFAULT_UPI_BY_APP.gpay).trim(),
+                phonepe: String((cp.upiByApp && cp.upiByApp.phonepe) || cp.upiId || state.upiByApp.phonepe || DEFAULT_UPI_BY_APP.phonepe).trim()
+              };
+              const selectedPayApp = ["gpay", "phonepe"].includes(cp.selectedPayApp) ? cp.selectedPayApp : state.selectedPayApp;
+              state.upiByApp = upiByApp;
+              state.selectedPayApp = selectedPayApp;
+              state.upiId = upiByApp[selectedPayApp] || upiByApp.gpay;
+              state.adminWhatsapp = sanitizeWhatsappNumber(cp.adminWhatsapp) || state.adminWhatsapp;
+              if (typeof cp.qrDataUrl === "string") state.qrDataUrl = cp.qrDataUrl;
+              state.controlPanelUpdatedAt = remoteCpTime || Date.now();
+              changed = true;
+            }
+          }
+
+          if (Array.isArray(userRows) && userRows.length > 0) {
+            const remoteUsers = userRows
+              .map((r) => r && r.payload ? normalizeUser({ ...r.payload, updatedAt: Number(r.payload.updatedAt) || new Date(r.updated_at || 0).getTime() || Date.now() }) : null)
+              .filter(Boolean);
+            if (remoteUsers.length > 0 || isRealtimeRefresh) {
+              const mapByMobile = new Map();
+              for (const u of state.users) mapByMobile.set(u.mobile, u);
+              for (const ru of remoteUsers) {
+                const existing = mapByMobile.get(ru.mobile);
+                if (!existing || (Number(ru.updatedAt) || 0) >= (Number(existing.updatedAt) || 0) || isRealtimeRefresh) {
+                  mapByMobile.set(ru.mobile, ru);
+                }
+              }
+              state.users = Array.from(mapByMobile.values()).sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+              changed = true;
+            }
+          }
+
+          if (Array.isArray(wdrRows) && wdrRows.length > 0) {
+            const remoteWdrs = wdrRows
+              .map((r) => r && r.payload ? { ...r.payload, updatedAt: Number(r.payload.updatedAt) || new Date(r.updated_at || 0).getTime() || Date.now() } : null)
+              .filter(Boolean);
+            if (remoteWdrs.length > 0 || isRealtimeRefresh) {
+              const mapById = new Map();
+              for (const w of state.withdrawals) mapById.set(w.id, w);
+              for (const rw of remoteWdrs) {
+                const existing = mapById.get(rw.id);
+                if (!existing || (Number(rw.updatedAt) || 0) >= (Number(existing.updatedAt) || 0) || isRealtimeRefresh) {
+                  mapById.set(rw.id, rw);
+                }
+              }
+              state.withdrawals = Array.from(mapById.values()).sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+              changed = true;
+            }
+          }
+
+          if (changed) {
+            processAllUsers24hCycles(false);
+            persistLocalOnly();
+            renderAll();
+            if (isRealtimeRefresh && !suppressNextRealtimeToast) {
+              showToast("Realtime sync updated from Supabase.", "info");
+            }
+          }
+          setSyncBadge("Supabase Realtime", "ok");
+        } catch (err) {
+          console.error("Supabase pull error:", err);
+          if (!isRealtimeRefresh) {
+            showToast(`Supabase Read Error: ${err.message}`, "error");
+          }
+        }
+      }
+
+      function connectSupabaseRealtime() {
+        try {
+          if (realtimeSocket && (realtimeSocket.readyState === WebSocket.OPEN || realtimeSocket.readyState === WebSocket.CONNECTING)) {
+            return;
+          }
+          const ws = new WebSocket(SUPABASE_REALTIME_URL);
+          realtimeSocket = ws;
+
+          ws.onopen = () => {
+            const topics = [
+              { topic: "realtime:public:user_details", table: TABLES.users },
+              { topic: "realtime:public:withdrawal_history", table: TABLES.withdrawals },
+              { topic: "realtime:public:control_panel", table: TABLES.controlPanel }
+            ];
+            topics.forEach((item, idx) => {
+              ws.send(JSON.stringify({
+                topic: item.topic,
+                event: "phx_join",
+                payload: {
+                  config: {
+                    postgres_changes: [
+                      { event: "*", schema: "public", table: item.table }
+                    ]
+                  }
+                },
+                ref: String(idx + 1)
+              }));
+            });
+          };
+
+          ws.onmessage = (event) => {
+            try {
+              const msg = JSON.parse(event.data);
+              if (msg.event === "postgres_changes") {
+                suppressNextRealtimeToast = true;
+                pullAllTablesFromSupabase(true).finally(() => {
+                  suppressNextRealtimeToast = false;
+                });
+              }
+            } catch (_) {}
+          };
+
+          ws.onclose = () => {
+            realtimeSocket = null;
+            if (realtimeReconnectTimer) clearTimeout(realtimeReconnectTimer);
+            realtimeReconnectTimer = setTimeout(connectSupabaseRealtime, 4000);
+          };
+
+          ws.onerror = () => {
+            try { ws.close(); } catch (_) {}
+          };
+        } catch (err) {
+          console.warn("Realtime socket fallback active:", err);
+        }
       }
 
       function getUpiForApp(appKey) {
@@ -1243,7 +1353,6 @@
         return { level: 1, ratePercent: 1, nextLevel: 2, usersForNext: 5, progressPercent: Math.min(100, Math.round((count / 5) * 100)), progressLabel: `${count} / 5 Users to Level 2` };
       }
 
-      // 1% of deposit = ₹10 per ₹1,000 -> at ₹5 per ER Coin, 2 ER Coins per 24h per ₹1,000
       function compute24hCoins(depositAmount, levelUsersCount) {
         const dep = Number(depositAmount) || 0;
         if (dep <= 0) return 0;
@@ -1267,13 +1376,18 @@
         return true;
       }
 
-      function processAllUsers24hCycles() {
+      function processAllUsers24hCycles(syncRemote = false) {
         const now = Date.now();
-        let changed = false;
+        const changedUsers = [];
         for (const u of state.users) {
-          if (processUser24hCycles(u, now)) changed = true;
+          if (processUser24hCycles(u, now)) changedUsers.push(u);
         }
-        if (changed) saveState(false);
+        if (changedUsers.length > 0) {
+          persistLocalOnly();
+          if (syncRemote) {
+            changedUsers.forEach((u) => syncUserToSupabase(u, false));
+          }
+        }
       }
 
       function getActiveUser() {
@@ -1377,7 +1491,7 @@
         const firstUser = state.users[0];
         if (firstUser) {
           state.activeUserMobile = firstUser.mobile;
-          saveState(false);
+          persistLocalOnly();
           switchView("view-account");
           showToast(`Welcome back, ${firstUser.name}.`, "success");
         } else {
@@ -1503,23 +1617,18 @@
         if (!amount || isNaN(amount) || amount < MIN_DEPOSIT) { setFieldError("errAmount", `Minimum deposit is ₹${MIN_DEPOSIT}.`); hasError = true; }
         if (hasError) return;
 
-        const existingUser = state.users.find((u) => u.mobile === mobile);
-        if (existingUser) {
+        if (state.users.some((u) => u.mobile === mobile)) {
           setFieldError("errMobile", "This mobile number is already registered. Please use Login.");
-          showToast("Mobile already registered. Switch to Login.", "info");
           return;
         }
-
-        const existingEmailUser = state.users.find((u) => u.email && u.email.toLowerCase() === email);
-        if (existingEmailUser) {
+        if (state.users.some((u) => u.email && u.email.toLowerCase() === email)) {
           setFieldError("errEmail", "This email ID is already registered. Please use Login.");
-          showToast("Email ID already registered. Switch to Login.", "info");
           return;
         }
 
         state.pendingRegistration = { name, mobile, email, password, referredBy: inviteCode || null, amount: Math.floor(amount), createdAt: Date.now() };
         state.pendingPlusDeposit = null;
-        saveState(false);
+        persistLocalOnly();
         switchView("view-payment");
       });
 
@@ -1536,13 +1645,16 @@
         if (found.password !== password) { setFieldError("errLogin", "Incorrect password. Please try again."); return; }
         if (found.status === "pending") {
           setFieldError("errLogin", "Your account is Pending Admin Approval. Please wait for UTR verification.");
-          showToast("Account pending admin approval.", "info");
           return;
         }
 
         state.activeUserMobile = found.mobile;
-        processUser24hCycles(found);
-        saveState(false);
+        if (processUser24hCycles(found)) {
+          persistLocalOnly();
+          syncUserToSupabase(found, false);
+        } else {
+          persistLocalOnly();
+        }
         switchView("view-account");
         showToast(`Welcome back, ${found.name}.`, "success");
       });
@@ -1671,7 +1783,8 @@
           const mob = isPlus ? state.pendingPlusDeposit.mobile : (reg ? reg.mobile : "");
           const note = isPlus ? `AUREX ER Plus Deposit +91${mob}` : `AUREX ER Deposit +91${mob}`;
           syncPaymentAppSelectionUI(appKey, amount, note);
-          saveState(false);
+          persistLocalOnly();
+          syncControlPanelToSupabase(false);
           showToast(`${APP_META[appKey].label} selected (${getUpiForApp(appKey)}).`, "info");
         });
       });
@@ -1688,11 +1801,11 @@
       });
 
       document.getElementById("backFromPaymentBtn").addEventListener("click", () => {
-        if (state.pendingPlusDeposit) { state.pendingPlusDeposit = null; saveState(false); switchView("view-account"); }
+        if (state.pendingPlusDeposit) { state.pendingPlusDeposit = null; persistLocalOnly(); switchView("view-account"); }
         else switchView("view-auth");
       });
 
-      document.getElementById("utrForm").addEventListener("submit", (e) => {
+      document.getElementById("utrForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         setFieldError("errUtr", "");
         const utr = document.getElementById("utrInput").value.replace(/\D/g, "").trim();
@@ -1703,14 +1816,14 @@
         if (state.pendingPlusDeposit) {
           const pd = state.pendingPlusDeposit;
           const user = state.users.find((u) => u.mobile === pd.mobile);
-          if (!user) { state.pendingPlusDeposit = null; saveState(false); switchView("view-auth"); return; }
+          if (!user) { state.pendingPlusDeposit = null; persistLocalOnly(); switchView("view-auth"); return; }
 
           const now = Date.now();
-          const cooldownUntil = now + PLUS_DEPOSIT_COOLDOWN_MS;
-          user.plusDeposit = { amount: pd.amount, utrNumber: utr, status: "processing", submittedAt: now, cooldownUntil };
+          user.plusDeposit = { amount: pd.amount, utrNumber: utr, status: "processing", submittedAt: now, cooldownUntil: now + PLUS_DEPOSIT_COOLDOWN_MS };
           state.pendingPlusDeposit = null;
           state.activeUserMobile = user.mobile;
-          saveState(true);
+          persistLocalOnly();
+          await syncUserToSupabase(user, true);
 
           showToast(`Plus Deposit confirmed! Confirmation will be sent to +91 ${user.mobile}${user.email ? " & " + user.email : ""}.`, "success");
           switchView("view-account");
@@ -1721,7 +1834,7 @@
         if (!reg) { switchView("view-auth"); return; }
 
         const now = Date.now();
-        const newUser = {
+        const newUser = normalizeUser({
           id: generateUniqueUserId(),
           name: reg.name,
           mobile: reg.mobile,
@@ -1743,15 +1856,17 @@
           utrNumber: utr,
           paymentApp: chosenAppKey,
           createdAt: now,
+          updatedAt: now,
           lastCycleClaimAt: now,
           cyclesCredited: 0,
           plusDeposit: { amount: 0, utrNumber: "", status: "none", submittedAt: 0, cooldownUntil: 0 },
           bankDetails: null
-        };
+        });
 
         state.users.unshift(newUser);
         state.pendingRegistration = null;
-        saveState(true);
+        persistLocalOnly();
+        await syncUserToSupabase(newUser, true);
 
         const targetContact = newUser.email ? `+91 ${newUser.mobile} and ${newUser.email}` : `+91 ${newUser.mobile}`;
         showToast(`Payment confirmed! Your confirmation message will be sent to ${targetContact}.`, "success");
@@ -1776,7 +1891,10 @@
         const user = getActiveUser();
         if (!user) { switchView("view-auth"); return; }
 
-        processUser24hCycles(user);
+        if (processUser24hCycles(user)) {
+          persistLocalOnly();
+          syncUserToSupabase(user, false);
+        }
 
         const deposit = Number(user.deposit) || 0;
         const bonus = Number(user.bonus) || 0;
@@ -1856,7 +1974,7 @@
         el.textContent = `${hrs}:${mins}:${secs}`;
       }
 
-      document.getElementById("coinExchangeBtn").addEventListener("click", () => {
+      document.getElementById("coinExchangeBtn").addEventListener("click", async () => {
         const user = getActiveUser();
         if (!user) return;
         processUser24hCycles(user);
@@ -1865,7 +1983,8 @@
         const exchangedRupees = coins * ER_COIN_RATE_INR;
         user.erCoins = 0;
         user.exchangedBalance = (Number(user.exchangedBalance) || 0) + exchangedRupees;
-        saveState(true);
+        persistLocalOnly();
+        await syncUserToSupabase(user, true);
         renderAccountView();
         showToast(`Exchanged ${coins.toLocaleString("en-IN")} ER Coins for ₹${exchangedRupees.toLocaleString("en-IN", { minimumFractionDigits: 2 })} into Wallet!`, "success");
       });
@@ -1922,7 +2041,7 @@
         if (!amount || isNaN(amount) || amount < MIN_DEPOSIT) { setFieldError("errPlusDepositAmt", `Minimum Plus Deposit is ₹${MIN_DEPOSIT}.`); return; }
         state.pendingRegistration = null;
         state.pendingPlusDeposit = { mobile: user.mobile, email: user.email || "", name: user.name, amount: Math.floor(amount), createdAt: Date.now() };
-        saveState(false);
+        persistLocalOnly();
         plusDepositModal.classList.add("hidden");
         switchView("view-payment");
       });
@@ -1960,7 +2079,7 @@
 
       document.getElementById("logoutBtn").addEventListener("click", () => {
         state.activeUserMobile = null;
-        saveState(false);
+        persistLocalOnly();
         switchView("view-auth");
         showToast("Logged out.", "info");
       });
@@ -2063,7 +2182,7 @@
 
       document.getElementById("backFromWalletBtn").addEventListener("click", () => { switchView("view-account"); });
 
-      document.getElementById("bankDetailsForm").addEventListener("submit", (e) => {
+      document.getElementById("bankDetailsForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         setFieldError("errBankDetails", "");
         const user = getActiveUser();
@@ -2080,11 +2199,12 @@
         if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)) { setFieldError("errBankDetails", "Enter a valid 11-character IFSC code (e.g. SBIN0001234)."); return; }
 
         user.bankDetails = { accountName, holderName, accountNumber, ifsc, locked: true };
-        saveState(true);
+        persistLocalOnly();
+        await syncUserToSupabase(user, true);
         renderWalletView();
       });
 
-      document.getElementById("withdrawalForm").addEventListener("submit", (e) => {
+      document.getElementById("withdrawalForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         setFieldError("errWithdraw", "");
         const user = getActiveUser();
@@ -2150,9 +2270,14 @@
         };
 
         state.withdrawals.unshift(withdrawalRecord);
-        saveState(true);
+        persistLocalOnly();
+        await Promise.all([
+          syncUserToSupabase(user, false),
+          syncWithdrawalToSupabase(withdrawalRecord, true)
+        ]);
         document.getElementById("withdrawAmountInput").value = "";
         renderWalletView();
+        if (isAdminModalOpen) renderAdminModal();
       });
 
       function renderAdminModal() {
@@ -2196,13 +2321,14 @@
         `;
       }
 
-      document.getElementById("adminWhatsappForm").addEventListener("submit", (e) => {
+      document.getElementById("adminWhatsappForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const waInput = document.getElementById("adminWhatsappInput");
         const cleaned = sanitizeWhatsappNumber(waInput.value);
         if (!cleaned || cleaned.length < 10) { showToast("Enter a valid WhatsApp number with country code (e.g. 919876543210).", "error"); return; }
         state.adminWhatsapp = cleaned;
-        saveState(true);
+        persistLocalOnly();
+        await syncControlPanelToSupabase(true);
         waInput.value = cleaned;
         waInput.disabled = true;
         renderAdminModal();
@@ -2217,7 +2343,7 @@
       });
 
       function bindAdminUpiForm(formId, inputId, changeBtnId, appKey, labelName) {
-        document.getElementById(formId).addEventListener("submit", (e) => {
+        document.getElementById(formId).addEventListener("submit", async (e) => {
           e.preventDefault();
           const inp = document.getElementById(inputId);
           const val = inp.value.trim();
@@ -2225,7 +2351,8 @@
           if (!state.upiByApp) state.upiByApp = { ...DEFAULT_UPI_BY_APP };
           state.upiByApp[appKey] = val;
           if (state.selectedPayApp === appKey) state.upiId = val;
-          saveState(true);
+          persistLocalOnly();
+          await syncControlPanelToSupabase(true);
           inp.disabled = true;
           renderAdminModal();
           if (currentView === "view-payment") renderPaymentView();
@@ -2248,9 +2375,10 @@
         if (!file) return;
         if (!file.type.startsWith("image/")) { showToast("Please select a valid QR image file.", "error"); return; }
         const reader = new FileReader();
-        reader.onload = () => {
+        reader.onload = async () => {
           state.qrDataUrl = String(reader.result || "");
-          saveState(true);
+          persistLocalOnly();
+          await syncControlPanelToSupabase(true);
           renderAdminModal();
           if (currentView === "view-payment") renderPaymentView();
         };
@@ -2320,21 +2448,22 @@
         });
 
         tbody.querySelectorAll("[data-delete-mobile]").forEach((btn) => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", async () => {
             const targetMobile = btn.getAttribute("data-delete-mobile");
             const idx = state.users.findIndex((u) => u.mobile === targetMobile);
             if (idx === -1) return;
             const removed = state.users[idx];
             state.users.splice(idx, 1);
             if (state.activeUserMobile === targetMobile) state.activeUserMobile = null;
-            saveState(true);
+            persistLocalOnly();
+            await deleteUserFromSupabase(removed.mobile || removed.id);
             renderAdminUsersView();
-            showToast(`Deleted user ${removed.name} & synced to Supabase.`, "info");
+            showToast(`Deleted user ${removed.name} from Supabase & Control Panel.`, "info");
           });
         });
       }
 
-      function approvePendingUser(mobile) {
+      async function approvePendingUser(mobile) {
         const user = state.users.find((u) => u.mobile === mobile);
         if (!user) return;
         const now = Date.now();
@@ -2343,6 +2472,7 @@
         user.deposit = approvedDeposit;
         user.lastCycleClaimAt = now;
 
+        let referrerToSync = null;
         let referralMsg = "";
         if (user.referredBy && (!user.referralBonusCredited || !user.inviteErCoinBonusCredited)) {
           const referrer = state.users.find((u) => u.inviteCode === user.referredBy && u.mobile !== user.mobile);
@@ -2365,17 +2495,24 @@
             if (qualifiesForLevel && !user.referralLevelCounted) {
               referrer.levelUsersCount = (Number(referrer.levelUsersCount) || 0) + 1;
               user.referralLevelCounted = true;
-              referralMsg = ` • Referrer ${referrer.name} earned +₹${REFERRAL_BONUS_INR} bonus, +${pointTwoPercentErCoins.toLocaleString("en-IN")} ER Coins (0.2% of ₹${approvedDeposit.toLocaleString("en-IN")}) & +1 Level User`;
+              referralMsg = ` • Referrer ${referrer.name} earned +₹${REFERRAL_BONUS_INR} bonus, +${pointTwoPercentErCoins.toLocaleString("en-IN")} ER Coins & +1 Level User`;
             } else {
-              referralMsg = ` • Referrer ${referrer.name} earned +₹${REFERRAL_BONUS_INR} bonus & +${pointTwoPercentErCoins.toLocaleString("en-IN")} ER Coins (0.2% of ₹${approvedDeposit.toLocaleString("en-IN")}) (deposit < 50% of referrer's deposit, no level user added)`;
+              referralMsg = ` • Referrer ${referrer.name} earned +₹${REFERRAL_BONUS_INR} bonus & +${pointTwoPercentErCoins.toLocaleString("en-IN")} ER Coins`;
             }
+            referrerToSync = referrer;
           }
         }
 
-        saveState(true);
+        persistLocalOnly();
+        const syncTasks = [syncUserToSupabase(user, true)];
+        if (referrerToSync) syncTasks.push(syncUserToSupabase(referrerToSync, false));
+        await Promise.all(syncTasks);
+
         renderAdminUsersView();
-        if (getActiveUser() && getActiveUser().mobile === user.mobile) renderAccountView();
-        showToast(`Approved ${user.name} & synced to Supabase!${referralMsg}`, "success");
+        if (getActiveUser() && (getActiveUser().mobile === user.mobile || (referrerToSync && getActiveUser().mobile === referrerToSync.mobile))) {
+          renderAccountView();
+        }
+        showToast(`Approved ${user.name}!${referralMsg}`, "success");
       }
 
       function renderAdminPlusDepositsView() {
@@ -2422,29 +2559,31 @@
         }).join("");
 
         container.querySelectorAll("[data-plus-accept]").forEach((btn) => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", async () => {
             const u = state.users.find((x) => x.mobile === btn.getAttribute("data-plus-accept"));
             if (!u || !u.plusDeposit) return;
             const addAmt = Number(u.plusDeposit.amount) || 0;
             u.deposit = (Number(u.deposit) || 0) + addAmt;
             u.plusDeposit.status = "accepted";
-            saveState(true);
+            persistLocalOnly();
+            await syncUserToSupabase(u, true);
             renderAdminPlusDepositsView();
             if (getActiveUser() && getActiveUser().mobile === u.mobile) renderAccountView();
-            showToast(`Accepted +₹${addAmt.toLocaleString("en-IN")} Plus Deposit & synced to Supabase!`, "success");
+            showToast(`Accepted +₹${addAmt.toLocaleString("en-IN")} Plus Deposit!`, "success");
           });
         });
 
         container.querySelectorAll("[data-plus-reject]").forEach((btn) => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", async () => {
             const u = state.users.find((x) => x.mobile === btn.getAttribute("data-plus-reject"));
             if (!u || !u.plusDeposit) return;
             u.plusDeposit.status = "rejected";
             u.plusDeposit.cooldownUntil = 0;
-            saveState(true);
+            persistLocalOnly();
+            await syncUserToSupabase(u, true);
             renderAdminPlusDepositsView();
             if (getActiveUser() && getActiveUser().mobile === u.mobile) renderAccountView();
-            showToast(`Rejected Plus Deposit & synced to Supabase.`, "info");
+            showToast(`Rejected Plus Deposit.`, "info");
           });
         });
       }
@@ -2501,22 +2640,23 @@
         }).join("");
 
         container.querySelectorAll("[data-wdr-accept]").forEach((btn) => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", async () => {
             const wdrId = btn.getAttribute("data-wdr-accept");
             const rec = state.withdrawals.find((item) => item.id === wdrId);
             if (!rec) return;
             rec.status = "Successfully";
-            saveState(true);
+            persistLocalOnly();
+            await syncWithdrawalToSupabase(rec, true);
             renderAdminWithdrawalsView();
             if (getActiveUser() && getActiveUser().mobile === rec.mobile && currentView === "view-wallet") {
               renderWalletView();
             }
-            showToast(`Withdrawal ${rec.id} marked Successfully & synced to Supabase!`, "success");
+            showToast(`Withdrawal ${rec.id} marked Successfully!`, "success");
           });
         });
 
         container.querySelectorAll("[data-wdr-reject]").forEach((btn) => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", async () => {
             const wdrId = btn.getAttribute("data-wdr-reject");
             const rec = state.withdrawals.find((item) => item.id === wdrId);
             if (!rec) return;
@@ -2530,13 +2670,17 @@
               targetUser.exchangedBalance = Number(((Number(targetUser.exchangedBalance) || 0) + refundAmt).toFixed(2));
             }
 
-            saveState(true);
+            persistLocalOnly();
+            const tasks = [syncWithdrawalToSupabase(rec, true)];
+            if (targetUser) tasks.push(syncUserToSupabase(targetUser, false));
+            await Promise.all(tasks);
+
             renderAdminWithdrawalsView();
             if (getActiveUser() && getActiveUser().mobile === rec.mobile) {
               if (currentView === "view-wallet") renderWalletView();
               if (currentView === "view-account") renderAccountView();
             }
-            showToast(`Rejected withdrawal ${rec.id}, refunded ₹${refundAmt.toLocaleString("en-IN")} to wallet & synced to Supabase.`, "info");
+            showToast(`Rejected withdrawal ${rec.id} & refunded ₹${refundAmt.toLocaleString("en-IN")} to wallet.`, "info");
           });
         });
       }
@@ -2573,25 +2717,36 @@
 
       function init() {
         checkUrlInviteParam();
-        processAllUsers24hCycles();
+        processAllUsers24hCycles(false);
         updateRegistrationPreview();
 
         if (state.pendingPlusDeposit || state.pendingRegistration) switchView("view-payment");
         else if (getActiveUser()) switchView("view-account");
         else switchView("view-auth");
 
-        pullStateFromSupabase();
+        pullAllTablesFromSupabase(false);
+        connectSupabaseRealtime();
 
         setInterval(() => {
           const now = Date.now();
           let anyCredited = false;
           for (const u of state.users) {
-            if (processUser24hCycles(u, now)) anyCredited = true;
+            if (processUser24hCycles(u, now)) {
+              anyCredited = true;
+              syncUserToSupabase(u, false);
+            }
           }
-          if (anyCredited) { saveState(false); renderAll(); }
+          if (anyCredited) { persistLocalOnly(); renderAll(); }
           const activeUser = getActiveUser();
           if (activeUser && currentView === "view-account") updateCountdownDisplay(activeUser);
         }, 1000);
+
+        setInterval(() => {
+          suppressNextRealtimeToast = true;
+          pullAllTablesFromSupabase(true).finally(() => {
+            suppressNextRealtimeToast = false;
+          });
+        }, 8000);
       }
 
       init();
